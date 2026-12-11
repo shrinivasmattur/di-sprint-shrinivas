@@ -1,0 +1,124 @@
+name: CI/CD Pipeline - Annapoorna Tiffin Centre
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  backend-test:
+    name: Django + MySQL Automated Tests
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: annapoorna_tiffin_test
+          MYSQL_USER: annapoorna_ci
+          MYSQL_PASSWORD: ${{ secrets.CI_DB_PASSWORD || github.run_id }}
+          MYSQL_ROOT_PASSWORD: ${{ secrets.CI_DB_ROOT_PASSWORD || github.run_id }}
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      DEBUG: "False"
+      SECRET_KEY: ${{ secrets.DJANGO_TEST_SECRET_KEY || format('ci-{0}-{1}', github.run_id, github.sha) }}
+      ALLOWED_HOSTS: "localhost,127.0.0.1,testserver"
+      DB_ENGINE: "mysql"
+      DB_NAME: "annapoorna_tiffin_test"
+      DB_USER: "annapoorna_ci"
+      DB_PASSWORD: ${{ secrets.CI_DB_PASSWORD || github.run_id }}
+      DB_HOST: "127.0.0.1"
+      DB_PORT: "3306"
+      TIME_ZONE: "Asia/Kolkata"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Verify migrations are up to date
+        working-directory: backend
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+
+      - name: Run Django automated tests on MySQL
+        working-directory: backend
+        run: |
+          python manage.py test --verbosity=2
+
+  frontend-build:
+    name: React TypeScript Build Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Typecheck and build Vite bundle
+        working-directory: frontend
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || 'https://api.annapoorna.example.com' }}
+        run: npm run build
+
+  deploy:
+    name: Deploy to Render & Vercel
+    needs: [backend-test, frontend-build]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Trigger Render backend deploy hook
+        if: env.RENDER_DEPLOY_HOOK_URL != ''
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          curl --fail --show-error --silent -X POST "$RENDER_DEPLOY_HOOK_URL"
+
+      - name: Deploy React frontend to Vercel
+        if: env.VERCEL_TOKEN != '' && env.VERCEL_ORG_ID != '' && env.VERCEL_PROJECT_ID != ''
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          npm install --global vercel
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+          vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
