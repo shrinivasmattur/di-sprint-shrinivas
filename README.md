@@ -1,2 +1,3 @@
 # di-sprint-shrinivas
-Smart Milk Delivery and Subscription Management System for Gokula Fresh Dairy
+ Annapoorna Tiffin Centre - lunch orders and kitchen counts
+
