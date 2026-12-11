@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Annapoorna Tiffin Centre — Lunch Orders & Kitchen Counts
 
 Full-stack operations platform for **Annapoorna Tiffin Centre (Mysuru)** managing daily corporate lunch box orders across two preparation kitchens with strict server-side **10:00 AM IST (`Asia/Kolkata`)** cutoff enforcement.
@@ -59,3 +60,8 @@ Configure the following repository secrets in GitHub before enabling auto-deploy
 - `RENDER_DEPLOY_HOOK_URL`: Render Deploy Hook URL for `annapoorna-tiffin-api`
 - `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`: Vercel deployment credentials
 - Optional CI MySQL overrides: `CI_DB_PASSWORD`, `CI_DB_ROOT_PASSWORD`, `DJANGO_TEST_SECRET_KEY`
+=======
+# di-sprint-shrinivas
+ Annapoorna Tiffin Centre - lunch orders and kitchen counts
+
+>>>>>>> origin/main
