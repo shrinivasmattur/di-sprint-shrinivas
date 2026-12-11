@@ -16,8 +16,7 @@ jobs:
         image: mysql:8.0
         env:
           MYSQL_DATABASE: annapoorna_tiffin_test
-          MYSQL_USER: annapoorna_ci
-          MYSQL_PASSWORD: ${{ secrets.CI_DB_PASSWORD || github.run_id }}
+          MYSQL_ROOT_HOST: "%"
           MYSQL_ROOT_PASSWORD: ${{ secrets.CI_DB_ROOT_PASSWORD || github.run_id }}
         ports:
           - 3306:3306
@@ -33,8 +32,8 @@ jobs:
       ALLOWED_HOSTS: "localhost,127.0.0.1,testserver"
       DB_ENGINE: "mysql"
       DB_NAME: "annapoorna_tiffin_test"
-      DB_USER: "annapoorna_ci"
-      DB_PASSWORD: ${{ secrets.CI_DB_PASSWORD || github.run_id }}
+      DB_USER: "root"
+      DB_PASSWORD: ${{ secrets.CI_DB_ROOT_PASSWORD || github.run_id }}
       DB_HOST: "127.0.0.1"
       DB_PORT: "3306"
       TIME_ZONE: "Asia/Kolkata"
