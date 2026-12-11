@@ -9,6 +9,7 @@ import importlib.util
 import os
 from pathlib import Path
 
+import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key
 from dotenv import load_dotenv
@@ -98,8 +99,9 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# Database configuration (MySQL by default; optional sqlite only if explicitly set)
-DB_ENGINE = os.environ.get("DB_ENGINE", "mysql").strip().lower()
+# PostgreSQL is used in production; SQLite is available for local development.
+DB_ENGINE = os.environ.get("DB_ENGINE", "postgresql").strip().lower()
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 
 if DB_ENGINE == "sqlite":
     DATABASES = {
@@ -108,27 +110,31 @@ if DB_ENGINE == "sqlite":
             "NAME": os.environ.get("DB_NAME", str(BASE_DIR / "db.sqlite3")),
         }
     }
-else:
-    mysql_options: dict = {
-        "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
-        "charset": "utf8mb4",
-    }
-    ssl_ca = os.environ.get("DB_SSL_CA", "").strip()
-    if ssl_ca:
-        mysql_options["ssl"] = {"ca": ssl_ca}
-
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.mysql",
-            "NAME": os.environ.get("DB_NAME", "annapoorna_tiffin"),
-            "USER": os.environ.get("DB_USER", "root"),
-            "PASSWORD": os.environ.get("DB_PASSWORD", ""),
-            "HOST": os.environ.get("DB_HOST", "127.0.0.1"),
-            "PORT": os.environ.get("DB_PORT", "3306"),
-            "OPTIONS": mysql_options,
-            "CONN_MAX_AGE": 60,
+elif DB_ENGINE in {"postgres", "postgresql"}:
+    if DATABASE_URL:
+        DATABASES = {
+            "default": dj_database_url.parse(
+                DATABASE_URL,
+                conn_max_age=60,
+                ssl_require=not DEBUG,
+            )
         }
-    }
+    else:
+        DATABASES = {
+            "default": {
+                "ENGINE": "django.db.backends.postgresql",
+                "NAME": os.environ.get("DB_NAME", "annapoorna_tiffin"),
+                "USER": os.environ.get("DB_USER", "postgres"),
+                "PASSWORD": os.environ.get("DB_PASSWORD", ""),
+                "HOST": os.environ.get("DB_HOST", "127.0.0.1"),
+                "PORT": os.environ.get("DB_PORT", "5432"),
+                "CONN_MAX_AGE": 60,
+            }
+        }
+else:
+    raise ImproperlyConfigured(
+        f"Unsupported DB_ENGINE '{DB_ENGINE}'. Use 'postgresql' or 'sqlite'."
+    )
 
 AUTH_USER_MODEL = "accounts.User"
 

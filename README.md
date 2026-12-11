@@ -16,7 +16,7 @@ Lunch ordering and kitchen operations for corporate offices served by Annapoorna
 
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS
 - **Backend:** Django, Django REST Framework, JWT authentication
-- **Database:** MySQL
+- **Database:** PostgreSQL
 - **Deployment:** Vercel (frontend), Render (backend)
 
 ## Run locally
@@ -33,7 +33,7 @@ pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-Edit `backend/.env` with a local MySQL database and a strong `SECRET_KEY`, then run:
+Edit `backend/.env` with your local PostgreSQL connection details and a strong `SECRET_KEY`, then run:
 
 ```powershell
 python manage.py migrate
@@ -68,7 +68,7 @@ Run backend tests from `backend`:
 python manage.py test --verbosity=2
 ```
 
-The [GitHub Actions workflow](./.github/workflows/ci-cd.yml) runs backend tests against MySQL and builds the frontend. Its deployment job runs on pushes to `main` when the required deployment secrets are configured.
+The [GitHub Actions workflow](./.github/workflows/ci-cd.yml) runs backend tests against PostgreSQL and builds the frontend. Its deployment job runs on pushes to `main` when the required deployment secrets are configured.
 
 ## Office accounts
 

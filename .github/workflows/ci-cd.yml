@@ -8,20 +8,20 @@ on:
 
 jobs:
   backend-test:
-    name: Django + MySQL Automated Tests
+    name: Django + PostgreSQL Automated Tests
     runs-on: ubuntu-latest
 
     services:
-      mysql:
-        image: mysql:8.0
+      postgres:
+        image: postgres:16
         env:
-          MYSQL_DATABASE: annapoorna_tiffin_test
-          MYSQL_ROOT_HOST: "%"
-          MYSQL_ROOT_PASSWORD: ${{ secrets.CI_DB_ROOT_PASSWORD || github.run_id }}
+          POSTGRES_DB: annapoorna_tiffin_test
+          POSTGRES_USER: annapoorna_ci
+          POSTGRES_PASSWORD: ${{ secrets.CI_DB_PASSWORD || github.run_id }}
         ports:
-          - 3306:3306
+          - 5432:5432
         options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-cmd="pg_isready -U annapoorna_ci -d annapoorna_tiffin_test"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=5
@@ -30,12 +30,12 @@ jobs:
       DEBUG: "False"
       SECRET_KEY: ${{ secrets.DJANGO_TEST_SECRET_KEY || format('ci-{0}-{1}', github.run_id, github.sha) }}
       ALLOWED_HOSTS: "localhost,127.0.0.1,testserver"
-      DB_ENGINE: "mysql"
+      DB_ENGINE: "postgresql"
       DB_NAME: "annapoorna_tiffin_test"
-      DB_USER: "root"
-      DB_PASSWORD: ${{ secrets.CI_DB_ROOT_PASSWORD || github.run_id }}
+      DB_USER: "annapoorna_ci"
+      DB_PASSWORD: ${{ secrets.CI_DB_PASSWORD || github.run_id }}
       DB_HOST: "127.0.0.1"
-      DB_PORT: "3306"
+      DB_PORT: "5432"
       TIME_ZONE: "Asia/Kolkata"
 
     steps:
@@ -60,7 +60,7 @@ jobs:
           python manage.py check
           python manage.py makemigrations --check --dry-run
 
-      - name: Run Django automated tests on MySQL
+      - name: Run Django automated tests on PostgreSQL
         working-directory: backend
         run: |
           python manage.py test --verbosity=2
