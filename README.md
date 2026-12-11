@@ -1,67 +1,77 @@
-<<<<<<< HEAD
-# Annapoorna Tiffin Centre — Lunch Orders & Kitchen Counts
+# Annapoorna Tiffin Centre
 
-Full-stack operations platform for **Annapoorna Tiffin Centre (Mysuru)** managing daily corporate lunch box orders across two preparation kitchens with strict server-side **10:00 AM IST (`Asia/Kolkata`)** cutoff enforcement.
+Lunch ordering and kitchen operations for corporate offices served by Annapoorna Tiffin Centre in Mysuru.
 
-## Tech Stack
-- **Frontend:** React.js, TypeScript, Tailwind CSS, Recharts, Lucide React (deployed on Vercel)
-- **Backend:** Python, Django, Django REST Framework, SimpleJWT (deployed on Render)
-- **Database:** MySQL 8.0 (`PyMySQL`)
-- **CI/CD:** GitHub Actions (automated MySQL tests on every push, conditional deploy on `main`)
+**Live demo:** Pending deployment. See [DEPLOYMENT.md](./DEPLOYMENT.md) for Render and Vercel setup.
 
-## Sample Kitchen Assignments (Configurable by Owner)
-| Kitchen Code | Kitchen Name | Assigned Sample Offices |
-| :--- | :--- | :--- |
-| `K1` | Mysuru Central Kitchen | Saraswathipuram Bank Branch, Law College Office, Hospital Admin |
-| `K2` | Hebbal Hub Kitchen | Hebbal Software Office |
+## What it does
 
-## Sample Orders Seeded by `seed_annapoorna`
-1. **Hospital Admin:** 30 Veg at `08:40 AM IST` → **Accepted** (`K1`)
-2. **Hebbal Software Office:** 40 Veg, 20 Non-Veg at `09:12 AM IST` → **Accepted** (`K2`)
-3. **Saraswathipuram Bank Branch:** 15 Veg at `09:58 AM IST` → **Accepted** (`K1`)
-4. **Law College Office:** 10 Non-Veg at `10:04 AM IST` → **Rejected (Late)** (`K1`, excluded from kitchen prep counts)
+- Office coordinators submit daily vegetarian and non-vegetarian lunch quantities.
+- Same-day orders submitted at or after **10:00 AM IST** are rejected by the backend and remain visible for auditing.
+- Orders are associated with the office's assigned kitchen so kitchen staff can view preparation totals.
+- Owners review orders and analytics, manage offices, and reassign offices between kitchens.
+- Role-based accounts separate owner, office, and kitchen access.
 
-## Business Rule: 10:00 AM IST Cutoff
-- Enforced strictly on the Django backend using `timezone.now().astimezone(ZoneInfo("Asia/Kolkata"))`.
-- Same-day orders (`delivery_date == today IST`) submitted at or after `10:00:00 AM IST` are persisted with `status='REJECTED'` for owner/office audit visibility and return HTTP `400 Bad Request`.
-- Future delivery dates (`delivery_date > today IST`) are accepted regardless of submission time.
-- Past delivery dates (`delivery_date < today IST`) are rejected.
+## Technology
 
-## Local Setup
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS
+- **Backend:** Django, Django REST Framework, JWT authentication
+- **Database:** MySQL
+- **Deployment:** Vercel (frontend), Render (backend)
 
-### 1. Backend (Django + MySQL)
-```bash
+## Run locally
+
+### Backend
+
+From the repository root in PowerShell:
+
+```powershell
 cd backend
 python -m venv .venv
-# Windows: .venv\Scripts\activate  |  macOS/Linux: source .venv/bin/activate
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-cp .env.example .env   # Fill in SECRET_KEY and MySQL credentials
+Copy-Item .env.example .env
+```
+
+Edit `backend/.env` with a local MySQL database and a strong `SECRET_KEY`, then run:
+
+```powershell
 python manage.py migrate
-python manage.py seed_annapoorna --password "<your-demo-password>" --with-history
+python manage.py createsuperuser
 python manage.py runserver
 ```
 
-### 2. Frontend (React + Vite)
-```bash
+To load sample kitchens, offices, users, and orders, use a throwaway local password:
+
+```powershell
+python manage.py seed_annapoorna --password "<local-demo-password>" --with-history
+```
+
+### Frontend
+
+In another terminal:
+
+```powershell
 cd frontend
-npm install
-cp .env.example .env
+npm ci
+Copy-Item .env.example .env
 npm run dev
 ```
 
-### 3. Automated Tests
-```bash
-cd backend
+The local Vite app runs at `http://localhost:5173`; the API defaults to `http://127.0.0.1:8000`. Set `VITE_API_BASE_URL` to the backend origin when using a different local API address.
+
+## Tests and CI
+
+Run backend tests from `backend`:
+
+```powershell
 python manage.py test --verbosity=2
 ```
 
-## GitHub Secrets for CI/CD Deployment
-Configure the following repository secrets in GitHub before enabling auto-deploy on `main`:
-- `RENDER_DEPLOY_HOOK_URL`: Render Deploy Hook URL for `annapoorna-tiffin-api`
-- `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`: Vercel deployment credentials
-- Optional CI MySQL overrides: `CI_DB_PASSWORD`, `CI_DB_ROOT_PASSWORD`, `DJANGO_TEST_SECRET_KEY`
-=======
-# di-sprint-shrinivas
- Annapoorna Tiffin Centre - lunch orders and kitchen counts
+The [GitHub Actions workflow](./.github/workflows/ci-cd.yml) runs backend tests against MySQL and builds the frontend. Its deployment job runs on pushes to `main` when the required deployment secrets are configured.
 
->>>>>>> origin/main
+## Office accounts
+
+Creating an office does not create its login account. Add the office first, then create a user in Django Admin with role **Office Coordinator** and assign that office. Use the user's configured username and password to sign in.
+
+For production database, CORS, Vercel, and Render configuration, follow [DEPLOYMENT.md](./DEPLOYMENT.md).
