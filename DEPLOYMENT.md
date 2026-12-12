@@ -20,7 +20,7 @@ Set the following environment values when Render prompts for them:
 | `CORS_ALLOWED_ORIGINS` | Vercel site origin, including `https://` |
 | `CSRF_TRUSTED_ORIGINS` | Vercel site origin, including `https://` |
 
-`DATABASE_URL` is linked to the Blueprint's PostgreSQL database automatically. If you create the web service manually instead, set `DATABASE_URL` to the PostgreSQL provider's connection string. Never use a PostgreSQL URL for a MySQL database.
+`DATABASE_URL` is linked to the Blueprint's PostgreSQL database automatically. If you create the web service manually instead, set `DATABASE_URL` to the PostgreSQL provider's connection string.
 
 After deployment, the API health check is at `https://<render-api-host>/api/health/`. Create the production Django administrator from the Render Shell:
 
@@ -50,5 +50,5 @@ After Vercel assigns the production domain, add that exact origin (including `ht
 
 - GitHub Actions runs backend tests using PostgreSQL and builds the frontend.
 - The optional deploy job requires the repository secrets `RENDER_DEPLOY_HOOK_URL`, `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID`.
-- Deploying migrations creates or updates the schema; it does not copy existing MySQL data into PostgreSQL. Export and import any existing data separately before switching production databases.
+- Deploying migrations creates or updates the PostgreSQL schema; it does not copy data from an existing database. Export and import any existing data separately before switching databases.
 - Keep `DATABASE_URL` and `SECRET_KEY` in Render environment variables. Do not commit credentials.
