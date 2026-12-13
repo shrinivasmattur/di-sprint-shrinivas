@@ -4,6 +4,8 @@ Annapoorna Tiffin Centre is a lunch-ordering and kitchen-operations portal for o
 
 **Live application:** [Open the frontend](https://di-sprint-shrinivas-vercel.vercel.app/)
 
+for  All seeded usernames password is = Password
+
 **Backend health check:** [Check API status](https://di-sprint-shrinivas.onrender.com/api/health/)
 For deployment and environment configuration, see [DEPLOYMENT.md](./DEPLOYMENT.md).
 
