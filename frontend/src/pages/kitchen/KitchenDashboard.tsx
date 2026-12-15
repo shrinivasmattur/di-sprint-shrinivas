@@ -171,6 +171,13 @@ export function KitchenDashboard() {
               icon={Building2}
               tone="mint"
             />
+            <StatCard
+              title="gaint box"
+              value={"90"}
+              subtitle="price"
+              icon={Flame}
+              tone="amber"
+            />
           </div>
 
           <div className="grid gap-6 lg:grid-cols-3">
