@@ -96,6 +96,7 @@ export const api = {
     delivery_date: string;
     veg_quantity: number;
     non_veg_quantity: number;
+    jain_quantity: number;
   }) =>
     request<OrderRecord>("/api/office/orders/", {
       method: "POST",

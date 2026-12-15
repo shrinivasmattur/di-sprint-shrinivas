@@ -15,8 +15,8 @@ When offices send lunch quantities through separate calls, messages, or spreadsh
 
 The application provides one role-based workflow for:
 
-- **Office coordinators** to submit vegetarian and non-vegetarian meal quantities for a delivery date and review their office's order history.
-- **Kitchen staff** to view accepted orders for their kitchen, including consolidated meal counts, an office-by-office breakdown, and estimated order value based on that kitchen's configured per-box prices.
+- **Office coordinators** to submit vegetarian, non-vegetarian, and Jain meal quantities for a delivery date and review their office's order history.
+- **Kitchen staff** to view accepted orders for their kitchen, including consolidated meal counts, an office-by-office breakdown, and estimated order value. Jain meals use the configured veg price.
 - **Owners** to review orders and late submissions, view kitchen totals and analytics, create offices, and assign offices to kitchens.
 - **The backend** to route orders to the office's assigned kitchen and enforce the same-day ordering cutoff at **10:00 AM Asia/Kolkata time**. Late same-day orders are rejected but retained for review.
 

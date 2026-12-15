@@ -170,7 +170,7 @@ export function OwnerDashboard() {
           {activeTab === "overview" && (
             <div className="space-y-6">
               {/* Summary KPIs */}
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
                 <StatCard
                   title={`Lunch Boxes (${daysRange}d)`}
                   value={analytics.summary.total_lunch_boxes}
@@ -191,6 +191,13 @@ export function OwnerDashboard() {
                   subtitle="Accepted non-veg count"
                   icon={CheckCircle2}
                   tone="amber"
+                />
+                <StatCard
+                  title={`Jain Boxes (${daysRange}d)`}
+                  value={analytics.summary.total_jain_boxes}
+                  subtitle="Accepted Jain count"
+                  icon={Leaf}
+                  tone="mint"
                 />
                 <StatCard
                   title={`Rejected Late (${daysRange}d)`}
@@ -226,7 +233,7 @@ export function OwnerDashboard() {
                       </div>
                     </div>
 
-                    <div className="mt-4 grid grid-cols-3 gap-3 rounded-xl bg-slate-50 p-3 text-center">
+                    <div className="mt-4 grid grid-cols-4 gap-3 rounded-xl bg-slate-50 p-3 text-center">
                       <div>
                         <p className="text-[11px] font-semibold uppercase text-slate-500">Veg</p>
                         <p className="text-lg font-bold text-emerald-700">{kt.total_veg}</p>
@@ -236,6 +243,10 @@ export function OwnerDashboard() {
                           Non-Veg
                         </p>
                         <p className="text-lg font-bold text-amber-700">{kt.total_non_veg}</p>
+                      </div>
+                      <div>
+                        <p className="text-[11px] font-semibold uppercase text-slate-500">Jain</p>
+                        <p className="text-lg font-bold text-lime-700">{kt.total_jain}</p>
                       </div>
                       <div>
                         <p className="text-[11px] font-semibold uppercase text-slate-500">
@@ -255,7 +266,7 @@ export function OwnerDashboard() {
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h3 className="text-base font-bold text-slate-900">
-                      Daily Lunch Box Volume (Veg vs Non-Veg)
+                      Daily Lunch Box Volume by Meal Type
                     </h3>
                     <p className="text-xs text-slate-500">
                       Historical accepted orders across both kitchens
@@ -281,6 +292,7 @@ export function OwnerDashboard() {
                       <Tooltip />
                       <Legend />
                       <Bar dataKey="veg" name="Veg Boxes" stackId="a" fill="#059669" />
+                      <Bar dataKey="jain" name="Jain Boxes" stackId="a" fill="#84CC16" />
                       <Bar dataKey="non_veg" name="Non-Veg Boxes" stackId="a" fill="#F59E0B" />
                     </BarChart>
                   </ResponsiveContainer>
@@ -353,6 +365,7 @@ export function OwnerDashboard() {
                       <th className="pb-3 pr-3">Kitchen</th>
                       <th className="pb-3 pr-3 text-right">Veg</th>
                       <th className="pb-3 pr-3 text-right">Non-Veg</th>
+                      <th className="pb-3 pr-3 text-right">Jain</th>
                       <th className="pb-3 pr-3 text-right">Total</th>
                       <th className="pb-3 pr-3">Submitted (IST)</th>
                       <th className="pb-3">Status</th>
@@ -371,6 +384,9 @@ export function OwnerDashboard() {
                         </td>
                         <td className="py-3 pr-3 text-right font-semibold text-amber-700">
                           {order.non_veg_quantity}
+                        </td>
+                        <td className="py-3 pr-3 text-right font-semibold text-lime-700">
+                          {order.jain_quantity}
                         </td>
                         <td className="py-3 pr-3 text-right font-bold">{order.total_boxes}</td>
                         <td className="py-3 pr-3 text-xs text-slate-500">

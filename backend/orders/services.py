@@ -44,6 +44,7 @@ def submit_office_order(
     delivery_date: date,
     veg_quantity: int,
     non_veg_quantity: int,
+    jain_quantity: int = 0,
 ) -> tuple[Order, bool]:
     """
     Validate and record an office lunch order using server-side IST time.
@@ -110,6 +111,11 @@ def submit_office_order(
                     meal_type=OrderItem.MealType.NON_VEG,
                     quantity=non_veg_quantity,
                 ),
+                OrderItem(
+                    order=order,
+                    meal_type=OrderItem.MealType.JAIN,
+                    quantity=jain_quantity,
+                ),
             ]
         )
 
@@ -140,13 +146,22 @@ def _aggregate_order_items(queryset) -> dict:
                 output_field=IntegerField(),
             )
         ),
+        total_jain=Sum(
+            Case(
+                When(meal_type=OrderItem.MealType.JAIN, then="quantity"),
+                default=0,
+                output_field=IntegerField(),
+            )
+        ),
     )
     total_veg = agg["total_veg"] or 0
     total_non_veg = agg["total_non_veg"] or 0
+    total_jain = agg["total_jain"] or 0
     return {
         "total_veg": total_veg,
         "total_non_veg": total_non_veg,
-        "total_boxes": total_veg + total_non_veg,
+        "total_jain": total_jain,
+        "total_boxes": total_veg + total_non_veg + total_jain,
     }
 
 
@@ -172,13 +187,16 @@ def get_kitchen_dashboard_data(kitchen: Kitchen, target_date: date) -> dict:
     office_orders = []
     total_veg = 0
     total_non_veg = 0
+    total_jain = 0
 
     for order in accepted_orders:
         veg = order.veg_quantity
         non_veg = order.non_veg_quantity
-        total = veg + non_veg
+        jain = order.jain_quantity
+        total = veg + non_veg + jain
         total_veg += veg
         total_non_veg += non_veg
+        total_jain += jain
 
         office_orders.append(
             {
@@ -189,13 +207,14 @@ def get_kitchen_dashboard_data(kitchen: Kitchen, target_date: date) -> dict:
                 "address_area": order.office.address_area,
                 "veg_quantity": veg,
                 "non_veg_quantity": non_veg,
+                "jain_quantity": jain,
                 "total_boxes": total,
                 "submitted_at_ist": order.submitted_at.astimezone(IST).isoformat(),
                 "status": order.status,
             }
         )
 
-    total_boxes = total_veg + total_non_veg
+    total_boxes = total_veg + total_non_veg + total_jain
     capacity_pct = (
         round((total_boxes / kitchen.daily_capacity) * 100, 1)
         if kitchen.daily_capacity > 0
@@ -206,6 +225,7 @@ def get_kitchen_dashboard_data(kitchen: Kitchen, target_date: date) -> dict:
         estimated_order_value = str(
             (
                 Decimal(total_veg) * kitchen.veg_price_per_box
+                + Decimal(total_jain) * kitchen.veg_price_per_box
                 + Decimal(total_non_veg) * kitchen.non_veg_price_per_box
             ).quantize(Decimal("0.01"))
         )
@@ -223,6 +243,7 @@ def get_kitchen_dashboard_data(kitchen: Kitchen, target_date: date) -> dict:
         "summary": {
             "total_veg": total_veg,
             "total_non_veg": total_non_veg,
+            "total_jain": total_jain,
             "total_boxes": total_boxes,
             "accepted_orders_count": len(office_orders),
             "rejected_orders_count": rejected_count,
@@ -231,6 +252,7 @@ def get_kitchen_dashboard_data(kitchen: Kitchen, target_date: date) -> dict:
         "consolidated_preparation": [
             {"meal_type": "VEG", "label": "Vegetarian Lunch Boxes", "quantity": total_veg},
             {"meal_type": "NON_VEG", "label": "Non-Vegetarian Lunch Boxes", "quantity": total_non_veg},
+            {"meal_type": "JAIN", "label": "Jain Lunch Boxes", "quantity": total_jain},
         ],
         "office_orders": office_orders,
     }
@@ -287,6 +309,7 @@ def get_owner_analytics(days: int = 14) -> dict:
             "date": d.isoformat(),
             "veg": 0,
             "non_veg": 0,
+            "jain": 0,
             "total_boxes": 0,
             "accepted_orders": 0,
             "rejected_orders": 0,
@@ -294,6 +317,7 @@ def get_owner_analytics(days: int = 14) -> dict:
 
     total_accepted_veg = 0
     total_accepted_non_veg = 0
+    total_accepted_jain = 0
     total_accepted_orders = 0
     total_rejected_orders = 0
 
@@ -304,12 +328,15 @@ def get_owner_analytics(days: int = 14) -> dict:
         if order.status == Order.Status.ACCEPTED:
             veg = order.veg_quantity
             non_veg = order.non_veg_quantity
+            jain = order.jain_quantity
             bucket["veg"] += veg
             bucket["non_veg"] += non_veg
-            bucket["total_boxes"] += veg + non_veg
+            bucket["jain"] += jain
+            bucket["total_boxes"] += veg + non_veg + jain
             bucket["accepted_orders"] += 1
             total_accepted_veg += veg
             total_accepted_non_veg += non_veg
+            total_accepted_jain += jain
             total_accepted_orders += 1
         else:
             bucket["rejected_orders"] += 1
@@ -324,7 +351,8 @@ def get_owner_analytics(days: int = 14) -> dict:
             "total_rejected_orders": total_rejected_orders,
             "total_veg_boxes": total_accepted_veg,
             "total_non_veg_boxes": total_accepted_non_veg,
-            "total_lunch_boxes": total_accepted_veg + total_accepted_non_veg,
+            "total_jain_boxes": total_accepted_jain,
+            "total_lunch_boxes": total_accepted_veg + total_accepted_non_veg + total_accepted_jain,
         },
         "daily_trends": list(daily_map.values()),
         "today_kitchen_totals": get_owner_kitchen_totals(today_ist),

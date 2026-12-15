@@ -170,6 +170,7 @@ class Command(BaseCommand):
                 "code": "HOS",
                 "veg": 30,
                 "non_veg": 0,
+                "jain": 5,
                 "submitted_time": time(8, 40, 0),
                 "status": Order.Status.ACCEPTED,
                 "reason": "",
@@ -178,6 +179,7 @@ class Command(BaseCommand):
                 "code": "HEB",
                 "veg": 40,
                 "non_veg": 20,
+                "jain": 4,
                 "submitted_time": time(9, 12, 0),
                 "status": Order.Status.ACCEPTED,
                 "reason": "",
@@ -186,6 +188,7 @@ class Command(BaseCommand):
                 "code": "SAR",
                 "veg": 15,
                 "non_veg": 0,
+                "jain": 0,
                 "submitted_time": time(9, 58, 0),
                 "status": Order.Status.ACCEPTED,
                 "reason": "",
@@ -194,6 +197,7 @@ class Command(BaseCommand):
                 "code": "LAW",
                 "veg": 0,
                 "non_veg": 10,
+                "jain": 0,
                 "submitted_time": time(10, 4, 0),
                 "status": Order.Status.REJECTED,
                 "reason": (
@@ -223,6 +227,11 @@ class Command(BaseCommand):
                             order=order,
                             meal_type=OrderItem.MealType.NON_VEG,
                             quantity=entry["non_veg"],
+                        ),
+                        OrderItem(
+                            order=order,
+                            meal_type=OrderItem.MealType.JAIN,
+                            quantity=entry["jain"],
                         ),
                     ]
                 )
@@ -264,6 +273,11 @@ class Command(BaseCommand):
                                 order=order,
                                 meal_type=OrderItem.MealType.NON_VEG,
                                 quantity=entry["non_veg"] + (days_ago % 2) * 3,
+                            ),
+                            OrderItem(
+                                order=order,
+                                meal_type=OrderItem.MealType.JAIN,
+                                quantity=entry["jain"] + (days_ago % 2),
                             ),
                         ]
                     )

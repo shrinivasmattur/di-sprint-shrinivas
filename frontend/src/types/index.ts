@@ -42,6 +42,7 @@ export interface OrderRecord {
   rejection_reason: string;
   veg_quantity: number;
   non_veg_quantity: number;
+  jain_quantity: number;
   total_boxes: number;
   submitted_at: string;
   submitted_at_ist: string;
@@ -61,13 +62,14 @@ export interface KitchenDashboardResponse {
   summary: {
     total_veg: number;
     total_non_veg: number;
+    total_jain: number;
     total_boxes: number;
     accepted_orders_count: number;
     rejected_orders_count: number;
     capacity_utilization_pct: number;
   };
   consolidated_preparation: Array<{
-    meal_type: "VEG" | "NON_VEG";
+    meal_type: "VEG" | "NON_VEG" | "JAIN";
     label: string;
     quantity: number;
   }>;
@@ -79,6 +81,7 @@ export interface KitchenDashboardResponse {
     address_area: string;
     veg_quantity: number;
     non_veg_quantity: number;
+    jain_quantity: number;
     total_boxes: number;
     submitted_at_ist: string;
     status: OrderStatus;
@@ -119,6 +122,7 @@ export interface KitchenDailyTotal {
   rejected_orders_count: number;
   total_veg: number;
   total_non_veg: number;
+  total_jain: number;
   total_boxes: number;
 }
 
@@ -131,12 +135,14 @@ export interface OwnerAnalyticsResponse {
     total_rejected_orders: number;
     total_veg_boxes: number;
     total_non_veg_boxes: number;
+    total_jain_boxes: number;
     total_lunch_boxes: number;
   };
   daily_trends: Array<{
     date: string;
     veg: number;
     non_veg: number;
+    jain: number;
     total_boxes: number;
     accepted_orders: number;
     rejected_orders: number;

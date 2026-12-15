@@ -154,7 +154,7 @@ export function KitchenDashboard() {
       ) : (
         <>
           {/* KPI Cards */}
-          <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <StatCard
               title="Today's Total Veg"
               value={dashboard.summary.total_veg}
@@ -168,6 +168,13 @@ export function KitchenDashboard() {
               subtitle="Non-veg lunch boxes"
               icon={Flame}
               tone="amber"
+            />
+            <StatCard
+              title="Today's Total Jain"
+              value={dashboard.summary.total_jain}
+              subtitle="Jain lunch boxes"
+              icon={Leaf}
+              tone="mint"
             />
             <StatCard
               title="Total Lunch Boxes"
@@ -236,7 +243,11 @@ export function KitchenDashboard() {
                       <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200">
                         <div
                           className={`h-full rounded-full ${
-                            item.meal_type === "VEG" ? "bg-brand-emerald" : "bg-amber-500"
+                            item.meal_type === "VEG"
+                              ? "bg-brand-emerald"
+                              : item.meal_type === "JAIN"
+                                ? "bg-lime-500"
+                                : "bg-amber-500"
                           }`}
                           style={{ width: `${pct}%` }}
                         />
@@ -269,6 +280,7 @@ export function KitchenDashboard() {
                         <th className="pb-3 pr-3">Office</th>
                         <th className="pb-3 pr-3 text-right">Veg</th>
                         <th className="pb-3 pr-3 text-right">Non-Veg</th>
+                        <th className="pb-3 pr-3 text-right">Jain</th>
                         <th className="pb-3 pr-3 text-right">Total</th>
                         <th className="pb-3 pr-3">Time (IST)</th>
                         <th className="pb-3">Status</th>
@@ -286,6 +298,9 @@ export function KitchenDashboard() {
                           </td>
                           <td className="py-3 pr-3 text-right font-semibold text-amber-700">
                             {row.non_veg_quantity}
+                          </td>
+                          <td className="py-3 pr-3 text-right font-semibold text-lime-700">
+                            {row.jain_quantity}
                           </td>
                           <td className="py-3 pr-3 text-right font-bold text-slate-900">
                             {row.total_boxes}

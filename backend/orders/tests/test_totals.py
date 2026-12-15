@@ -146,3 +146,45 @@ class KitchenTotalsTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIsNone(response.data["kitchen"]["estimated_order_value"])
+
+    def test_jain_quantity_flows_to_kitchen_owner_totals_and_analytics(self):
+        kitchen = self.setup["k2"]
+        kitchen.veg_price_per_box = Decimal("80.00")
+        kitchen.non_veg_price_per_box = Decimal("120.00")
+        kitchen.save()
+
+        self.client.force_authenticate(user=self.setup["users"]["hebbal"])
+        with patch("django.utils.timezone.now", return_value=ist_datetime(2027, 6, 15, 8, 30, 0)):
+            order_response = self.client.post(
+                self.submit_url,
+                {
+                    "delivery_date": "2027-06-15",
+                    "veg_quantity": 0,
+                    "non_veg_quantity": 0,
+                    "jain_quantity": 4,
+                },
+                format="json",
+            )
+
+        self.assertEqual(order_response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(order_response.data["jain_quantity"], 4)
+        self.assertEqual(order_response.data["total_boxes"], 4)
+
+        self.client.force_authenticate(user=self.setup["users"]["kitchen2"])
+        kitchen_response = self.client.get(f"{self.kitchen_url}?date=2027-06-15")
+        self.assertEqual(kitchen_response.data["summary"]["total_jain"], 4)
+        self.assertEqual(kitchen_response.data["summary"]["total_boxes"], 4)
+        self.assertEqual(kitchen_response.data["office_orders"][0]["jain_quantity"], 4)
+        self.assertEqual(kitchen_response.data["kitchen"]["estimated_order_value"], "320.00")
+
+        self.client.force_authenticate(user=self.setup["users"]["owner"])
+        totals_response = self.client.get(f"{self.owner_totals_url}?date=2027-06-15")
+        k2_totals = next(k for k in totals_response.data["kitchens"] if k["kitchen_code"] == "K2")
+        self.assertEqual(k2_totals["total_jain"], 4)
+        self.assertEqual(k2_totals["total_boxes"], 4)
+
+        with patch("django.utils.timezone.now", return_value=ist_datetime(2027, 6, 15, 9, 0, 0)):
+            analytics_response = self.client.get(reverse("owner-analytics") + "?days=1")
+        self.assertEqual(analytics_response.data["summary"]["total_jain_boxes"], 4)
+        self.assertEqual(analytics_response.data["summary"]["total_lunch_boxes"], 4)
+        self.assertEqual(analytics_response.data["daily_trends"][0]["jain"], 4)

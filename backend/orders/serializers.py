@@ -12,11 +12,12 @@ class OrderCreateSerializer(serializers.Serializer):
     delivery_date = serializers.DateField()
     veg_quantity = serializers.IntegerField(min_value=0, max_value=5000)
     non_veg_quantity = serializers.IntegerField(min_value=0, max_value=5000)
+    jain_quantity = serializers.IntegerField(min_value=0, max_value=5000, required=False, default=0)
 
     def validate(self, attrs):
-        if attrs["veg_quantity"] + attrs["non_veg_quantity"] <= 0:
+        if attrs["veg_quantity"] + attrs["non_veg_quantity"] + attrs["jain_quantity"] <= 0:
             raise serializers.ValidationError(
-                "At least one lunch box (veg or non-veg) must be ordered."
+                "At least one lunch box (veg, non-veg, or Jain) must be ordered."
             )
         return attrs
 
@@ -32,6 +33,7 @@ class OrderSerializer(serializers.ModelSerializer):
     submitted_at_ist = serializers.SerializerMethodField()
     veg_quantity = serializers.IntegerField(read_only=True)
     non_veg_quantity = serializers.IntegerField(read_only=True)
+    jain_quantity = serializers.IntegerField(read_only=True)
     total_boxes = serializers.IntegerField(read_only=True)
 
     class Meta:
@@ -50,6 +52,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "rejection_reason",
             "veg_quantity",
             "non_veg_quantity",
+            "jain_quantity",
             "total_boxes",
             "submitted_at",
             "submitted_at_ist",

@@ -38,6 +38,7 @@ export function OfficeDashboard() {
   const [deliveryDate, setDeliveryDate] = useState<string>("");
   const [vegQuantity, setVegQuantity] = useState<number>(15);
   const [nonVegQuantity, setNonVegQuantity] = useState<number>(5);
+  const [jainQuantity, setJainQuantity] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(true);
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(
@@ -79,10 +80,11 @@ export function OfficeDashboard() {
         delivery_date: deliveryDate,
         veg_quantity: Number(vegQuantity),
         non_veg_quantity: Number(nonVegQuantity),
+        jain_quantity: Number(jainQuantity),
       });
       setFeedback({
         type: "success",
-        text: `Order #${created.id} accepted for ${created.delivery_date} (${created.veg_quantity} Veg, ${created.non_veg_quantity} Non-Veg) routed to ${created.kitchen_name}.`,
+        text: `Order #${created.id} accepted for ${created.delivery_date} (${created.veg_quantity} Veg, ${created.non_veg_quantity} Non-Veg, ${created.jain_quantity} Jain) routed to ${created.kitchen_name}.`,
       });
       await loadData();
     } catch (err) {
@@ -213,7 +215,7 @@ export function OfficeDashboard() {
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
                 <label className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-slate-600">
                   <Leaf className="h-3.5 w-3.5 text-brand-emerald" />
@@ -244,12 +246,26 @@ export function OfficeDashboard() {
                   className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold focus:border-brand-emerald focus:outline-none focus:ring-2 focus:ring-brand-mint"
                 />
               </div>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                  Jain Boxes
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={5000}
+                  required
+                  value={jainQuantity}
+                  onChange={(e) => setJainQuantity(Math.max(0, Number(e.target.value)))}
+                  className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold focus:border-brand-emerald focus:outline-none focus:ring-2 focus:ring-brand-mint"
+                />
+              </div>
             </div>
 
             <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm">
               <span className="font-medium text-slate-600">Total Lunch Boxes</span>
               <span className="text-lg font-bold text-brand-deep">
-                {Number(vegQuantity) + Number(nonVegQuantity)}
+                {Number(vegQuantity) + Number(nonVegQuantity) + Number(jainQuantity)}
               </span>
             </div>
 
@@ -289,6 +305,7 @@ export function OfficeDashboard() {
                     <th className="pb-3 pr-3">Kitchen</th>
                     <th className="pb-3 pr-3 text-right">Veg</th>
                     <th className="pb-3 pr-3 text-right">Non-Veg</th>
+                    <th className="pb-3 pr-3 text-right">Jain</th>
                     <th className="pb-3 pr-3 text-right">Total</th>
                     <th className="pb-3 pr-3">Submitted (IST)</th>
                     <th className="pb-3">Status</th>
@@ -306,6 +323,9 @@ export function OfficeDashboard() {
                       </td>
                       <td className="py-3 pr-3 text-right font-semibold text-amber-700">
                         {order.non_veg_quantity}
+                      </td>
+                      <td className="py-3 pr-3 text-right font-semibold text-lime-700">
+                        {order.jain_quantity}
                       </td>
                       <td className="py-3 pr-3 text-right font-bold text-slate-900">
                         {order.total_boxes}

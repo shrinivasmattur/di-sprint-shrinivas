@@ -65,19 +65,24 @@ class Order(models.Model):
         return self._item_qty(OrderItem.MealType.NON_VEG)
 
     @property
+    def jain_quantity(self) -> int:
+        return self._item_qty(OrderItem.MealType.JAIN)
+
+    @property
     def total_boxes(self) -> int:
-        return self.veg_quantity + self.non_veg_quantity
+        return self.veg_quantity + self.non_veg_quantity + self.jain_quantity
 
     def __str__(self) -> str:
         return f"Order #{self.pk} - {self.office.name} ({self.delivery_date}) [{self.status}]"
 
 
 class OrderItem(models.Model):
-    """Line item specifying Veg or Non-Veg box count for an Order."""
+    """Line item specifying a meal type and box count for an Order."""
 
     class MealType(models.TextChoices):
         VEG = "VEG", "Vegetarian"
         NON_VEG = "NON_VEG", "Non-Vegetarian"
+        JAIN = "JAIN", "Jain"
 
     order = models.ForeignKey(
         Order,

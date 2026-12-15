@@ -33,6 +33,36 @@ class OrderValidationTests(APITestCase):
             )
         self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
 
+    def test_jain_only_order_is_valid(self):
+        with patch("django.utils.timezone.now", return_value=ist_datetime(2027, 6, 15, 8, 30, 0)):
+            res = self.client.post(
+                self.url,
+                {
+                    "delivery_date": "2027-06-15",
+                    "veg_quantity": 0,
+                    "non_veg_quantity": 0,
+                    "jain_quantity": 4,
+                },
+                format="json",
+            )
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(res.data["jain_quantity"], 4)
+        self.assertEqual(res.data["total_boxes"], 4)
+
+    def test_negative_jain_quantity_rejected(self):
+        with patch("django.utils.timezone.now", return_value=ist_datetime(2027, 6, 15, 8, 30, 0)):
+            res = self.client.post(
+                self.url,
+                {
+                    "delivery_date": "2027-06-15",
+                    "veg_quantity": 0,
+                    "non_veg_quantity": 0,
+                    "jain_quantity": -1,
+                },
+                format="json",
+            )
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+
     def test_non_integer_quantity_rejected(self):
         with patch("django.utils.timezone.now", return_value=ist_datetime(2027, 6, 15, 8, 30, 0)):
             res = self.client.post(

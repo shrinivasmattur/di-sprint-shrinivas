@@ -64,6 +64,7 @@ class OfficeOrderListCreateView(APIView):
             delivery_date=serializer.validated_data["delivery_date"],
             veg_quantity=serializer.validated_data["veg_quantity"],
             non_veg_quantity=serializer.validated_data["non_veg_quantity"],
+            jain_quantity=serializer.validated_data["jain_quantity"],
         )
         payload = OrderSerializer(order).data
 

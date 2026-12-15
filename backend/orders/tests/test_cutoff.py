@@ -30,6 +30,7 @@ class OrderCutoffTests(APITestCase):
         self.assertEqual(res.data["status"], Order.Status.ACCEPTED)
         self.assertEqual(res.data["veg_quantity"], 40)
         self.assertEqual(res.data["non_veg_quantity"], 20)
+        self.assertEqual(res.data["jain_quantity"], 0)
 
         self.client.force_authenticate(user=self.setup["users"]["saraswathipuram"])
         with patch("django.utils.timezone.now", return_value=ist_datetime(2027, 6, 15, 9, 59, 59)):
