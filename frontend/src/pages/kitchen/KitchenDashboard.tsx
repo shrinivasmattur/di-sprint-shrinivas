@@ -3,6 +3,7 @@ import {
   Building2,
   ChefHat,
   Flame,
+  IndianRupee,
   Leaf,
   PackageCheck,
   RefreshCw,
@@ -32,6 +33,17 @@ export function KitchenDashboard() {
   const [dashboard, setDashboard] = useState<KitchenDashboardResponse | null>(null);
   const [autoRefresh, setAutoRefresh] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
+
+  const estimatedOrderValue = dashboard?.kitchen.estimated_order_value;
+  const formattedOrderValue =
+    estimatedOrderValue === null || estimatedOrderValue === undefined
+      ? null
+      : new Intl.NumberFormat("en-IN", {
+          style: "currency",
+          currency: "INR",
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }).format(Number(estimatedOrderValue));
 
   useEffect(() => {
     if (user?.role === "OWNER") {
@@ -171,14 +183,30 @@ export function KitchenDashboard() {
               icon={Building2}
               tone="mint"
             />
-            <StatCard
-              title="gaint box"
-              value={"90"}
-              subtitle="price"
-              icon={Flame}
-              tone="amber"
-            />
           </div>
+
+          <section className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-gradient-to-r from-brand-deep to-brand-green p-6 text-white shadow-sm">
+            <div>
+              <p className="text-sm font-semibold text-emerald-100">
+                Estimated Order Value
+              </p>
+              <p className="mt-1 text-xs text-emerald-100">
+                Accepted orders for {dashboard.date}; calculated with the kitchen's current
+                prices from Django Admin. This is not a payment-received total.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <IndianRupee className="h-8 w-8 text-brand-mint" />
+              <span className="text-4xl font-bold tracking-tight">
+                {formattedOrderValue ?? "Set prices"}
+              </span>
+            </div>
+            {formattedOrderValue === null && (
+              <p className="w-full text-xs text-emerald-100">
+                Configure both veg and non-veg price per box for this kitchen in Django Admin.
+              </p>
+            )}
+          </section>
 
           <div className="grid gap-6 lg:grid-cols-3">
             {/* Consolidated Preparation Counts */}

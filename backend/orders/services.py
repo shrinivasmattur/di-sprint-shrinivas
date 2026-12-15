@@ -1,6 +1,7 @@
 """Business logic for 10:00 AM IST cutoff enforcement, kitchen counts, and analytics."""
 
 from datetime import date, datetime, time, timedelta
+from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from django.db import transaction
@@ -200,6 +201,14 @@ def get_kitchen_dashboard_data(kitchen: Kitchen, target_date: date) -> dict:
         if kitchen.daily_capacity > 0
         else 0.0
     )
+    estimated_order_value = None
+    if kitchen.veg_price_per_box is not None and kitchen.non_veg_price_per_box is not None:
+        estimated_order_value = str(
+            (
+                Decimal(total_veg) * kitchen.veg_price_per_box
+                + Decimal(total_non_veg) * kitchen.non_veg_price_per_box
+            ).quantize(Decimal("0.01"))
+        )
 
     return {
         "date": target_date.isoformat(),
@@ -209,6 +218,7 @@ def get_kitchen_dashboard_data(kitchen: Kitchen, target_date: date) -> dict:
             "code": kitchen.code,
             "location": kitchen.location,
             "daily_capacity": kitchen.daily_capacity,
+            "estimated_order_value": estimated_order_value,
         },
         "summary": {
             "total_veg": total_veg,

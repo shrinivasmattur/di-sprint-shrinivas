@@ -56,6 +56,7 @@ export interface KitchenDashboardResponse {
     code: string;
     location: string;
     daily_capacity: number;
+    estimated_order_value: string | null;
   };
   summary: {
     total_veg: number;

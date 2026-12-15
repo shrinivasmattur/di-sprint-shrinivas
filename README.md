@@ -4,8 +4,6 @@ Annapoorna Tiffin Centre is a lunch-ordering and kitchen-operations portal for o
 
 **Live application:** [Open the frontend](https://di-sprint-shrinivas-vercel.vercel.app/)
 
-for  All seeded usernames password is = Password
-
 **Backend health check:** [Check API status](https://di-sprint-shrinivas.onrender.com/api/health/)
 For deployment and environment configuration, see [DEPLOYMENT.md](./DEPLOYMENT.md).
 
@@ -18,7 +16,7 @@ When offices send lunch quantities through separate calls, messages, or spreadsh
 The application provides one role-based workflow for:
 
 - **Office coordinators** to submit vegetarian and non-vegetarian meal quantities for a delivery date and review their office's order history.
-- **Kitchen staff** to view accepted orders for their kitchen, including consolidated meal counts and an office-by-office breakdown.
+- **Kitchen staff** to view accepted orders for their kitchen, including consolidated meal counts, an office-by-office breakdown, and estimated order value based on that kitchen's configured per-box prices.
 - **Owners** to review orders and late submissions, view kitchen totals and analytics, create offices, and assign offices to kitchens.
 - **The backend** to route orders to the office's assigned kitchen and enforce the same-day ordering cutoff at **10:00 AM Asia/Kolkata time**. Late same-day orders are rejected but retained for review.
 
@@ -48,7 +46,7 @@ This is a workflow-count illustration based on demo data, **not a measured clien
    - Kitchen: review accepted quantities and office-wise orders.
    - Owner: review totals, analytics, late orders, and office assignments.
 
-Demo account passwords are configured through the deployment environment; do not put passwords or other secrets in this README. The quick-fill buttons on the login screen fill usernames only.
+Configure kitchen veg and non-veg prices in Django Admin under **Kitchens**. The kitchen dashboard uses the current configured prices to estimate the value of accepted orders; this is not a payment-received total. Demo account passwords are configured through the deployment environment; do not put passwords or other secrets in this README. The quick-fill buttons on the login screen fill usernames only.
 
 ## Technology
 

@@ -1,5 +1,6 @@
 """Automated tests verifying Veg, Non-Veg, and Kitchen-wise totals."""
 
+from decimal import Decimal
 from unittest.mock import patch
 
 from django.urls import reverse
@@ -113,3 +114,35 @@ class KitchenTotalsTests(APITestCase):
             )
         self.assertEqual(order_res.status_code, status.HTTP_201_CREATED)
         self.assertEqual(order_res.data["kitchen_code"], "K2")
+
+    def test_kitchen_dashboard_estimates_value_from_accepted_orders_and_configured_prices(self):
+        self._place_sample_orders()
+        kitchen1 = self.setup["k1"]
+        kitchen1.veg_price_per_box = Decimal("80.00")
+        kitchen1.non_veg_price_per_box = Decimal("120.00")
+        kitchen1.save()
+
+        kitchen2 = self.setup["k2"]
+        kitchen2.veg_price_per_box = Decimal("80.00")
+        kitchen2.non_veg_price_per_box = Decimal("120.00")
+        kitchen2.save()
+
+        self.client.force_authenticate(user=self.setup["users"]["kitchen1"])
+        kitchen1_response = self.client.get(f"{self.kitchen_url}?date=2027-06-15")
+
+        self.assertEqual(kitchen1_response.status_code, status.HTTP_200_OK)
+        self.assertEqual(kitchen1_response.data["kitchen"]["estimated_order_value"], "3600.00")
+
+        self.client.force_authenticate(user=self.setup["users"]["kitchen2"])
+        kitchen2_response = self.client.get(f"{self.kitchen_url}?date=2027-06-15")
+
+        self.assertEqual(kitchen2_response.status_code, status.HTTP_200_OK)
+        self.assertEqual(kitchen2_response.data["kitchen"]["estimated_order_value"], "5600.00")
+
+    def test_kitchen_dashboard_value_is_unavailable_until_both_prices_are_configured(self):
+        self.client.force_authenticate(user=self.setup["users"]["kitchen1"])
+
+        response = self.client.get(f"{self.kitchen_url}?date=2027-06-15")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIsNone(response.data["kitchen"]["estimated_order_value"])
